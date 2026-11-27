@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mac monitor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Mac monitor">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" type="image/png" href="/icon.png">
+<meta name="theme-color" content="#0B0B0B">
+<title>Mac monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#0B0B0B;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);--line:rgba(255,255,255,.08);--text:#F5F5F7;--muted:#8E8E93;--dim:#5A5A5E;--grid:rgba(255,255,255,.06);--accent:#81BC41;--amber:#E6A23C;--red:#C8102E;--r:20px}
+*{box-sizing:border-box}
+html,body{background:#0B0B0B}
+body{margin:0;color:var(--text);font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+h1{font-size:28px;font-weight:600;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;margin-top:6px;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
+.dot.off{background:var(--red)}
+button{font:inherit;font-size:15px;font-weight:500;border:0;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;transition:background .2s,transform .12s,opacity .2s;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn:hover{background:rgba(255,255,255,.11)}
+.btnred{background:var(--red);color:#fff}.btnred:hover{opacity:.88}
+.btnok{background:var(--text);color:#0B0B0B}.btnok:hover{opacity:.88}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:border-color .3s}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{min-width:0}
+.tile{padding:20px 20px 18px}
+.lbl{color:var(--muted);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08em}
+.val{font-size:44px;font-weight:600;margin:10px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1;transition:color .3s}
+.val small{font-size:20px;color:var(--muted);font-weight:500;margin-left:2px}
+.det{color:var(--muted);font-size:12px;min-height:15px;font-variant-numeric:tabular-nums}
+.bar{height:3px;border-radius:2px;background:var(--grid);margin-top:14px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1),background .3s}
+.mid .val{color:var(--amber)}.mid .bar>i{background:var(--amber)}
+.hi .val{color:var(--red)}.hi .bar>i{background:var(--red)}
+.hi{border-color:rgba(200,16,46,.45)}
+h2{font-size:13px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:40px 4px 14px}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.chart{padding:18px 18px 12px}
+.chart .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.chart .hd b{font-weight:500;font-size:14px}.chart .hd span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:120px;display:block}
+.list{padding:6px 18px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nb{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;width:68px;text-align:right;font-size:13px}
+.row .nb.k{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:20px;padding:18px 20px;flex-wrap:wrap}
+.stat .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:4px}
+.grp{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:16px 0 4px}
+.sess{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.grp+.sess{border-top:0}
+.sess .t{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .m{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sess .x{grid-column:1/-1;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-right:10px}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.chip.w{color:var(--text)}.chip.w i{background:var(--accent);box-shadow:0 0 0 3px rgba(129,188,65,.18)}
+.chip.n i{background:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+.err{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal.on{opacity:1;pointer-events:auto}
+.box{background:#1C1C1E;border:1px solid var(--line);border-radius:24px;max-width:560px;width:100%;padding:26px;max-height:85vh;overflow:auto;transform:scale(.97);transition:transform .25s}
+.modal.on .box{transform:scale(1)}
+.box h3{margin:0 0 10px;font-size:20px;font-weight:600}
+.box p{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 8px}
+.box ul{list-style:none;padding:0;margin:14px 0}
+.box li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.box code{font-size:11px;color:var(--dim);word-break:break-all;display:block;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@media (max-width:1050px){.charts{grid-template-columns:1fr 1fr}.charts .chart:last-child{grid-column:1/-1}}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.val.sm{font-size:22px}.charts{grid-template-columns:1fr}.val{font-size:34px}.wrap{padding-top:20px}}
+.hdr-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.val.sm{font-size:30px;letter-spacing:-.02em}
+.val .sep{color:var(--dim);font-weight:400;margin:0 .15em}
+.tile .lbl .chip{float:right;margin:0;text-transform:none;letter-spacing:0;font-weight:500}
+.chip.ok{color:var(--accent)}.chip.ok i{background:var(--accent)}
+.chip.am{color:var(--amber)}.chip.am i{background:var(--amber)}
+.chip.rd{color:var(--red)}.chip.rd i{background:var(--red)}
+[title]{cursor:help}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Mac monitor</h1><div class="sub"><span class="dot" id="live"></span><span id="sub">Loading…</span></div></div>
+    <div class="hdr-r">
+      <button class="btn" id="opt">Optimize</button>
+    </div>
+  </header>
+
+  <section class="tiles">
+    <div class="panel tile" id="t-cpu"><div class="lbl">CPU</div><div class="val">–</div><div class="det"></div><div class="bar"><i></i></div></div>
+    <div class="panel tile" id="t-gpu"><div class="lbl">GPU</div><div class="val">–</div><div class="det"></div><div class="bar"><i></i></div></div>
+    <div class="panel tile" id="t-mem"><div class="lbl">Memory pressure</div><div class="val">–</div><div class="det"></div><div class="bar"><i></i></div></div>
+    <div class="panel tile" id="t-load" title="Load average = how many tasks on average are running or waiting for the CPU; above the number of cores means work is queuing."><div class="lbl">Load <span class="chip" id="load-chip"><i></i>–</span></div><div class="val sm">–</div><div class="det"></div></div>
+    <div class="panel tile" id="t-th" title="macOS thermal state from pmset: whether the Mac is limiting CPU speed because of heat."><div class="lbl">Thermal (pmset)</div><div class="val sm">–</div><div class="det"></div></div>
+    <div class="panel tile" id="t-bat"><div class="lbl">Battery</div><div class="val">–</div><div class="det"></div></div>
+  </section>
+  <h2>Last 10 minutes</h2>
+  <section class="charts">
+    <div class="panel chart"><div class="hd"><b>CPU</b><span id="s-cpu"></span></div><canvas id="c-cpu"></canvas></div>
+    <div class="panel chart"><div class="hd"><b>GPU</b><span id="s-gpu"></span></div><canvas id="c-gpu"></canvas></div>
+    <div class="panel chart"><div class="hd"><b>Memory pressure</b><span id="s-mem"></span></div><canvas id="c-mem"></canvas></div>
+  </section>
+  <h2>Top processes</h2>
+  <section class="panel list" id="procs"></section>
+  <h2>Claude Code</h2>
+  <section class="panel stats">
+    <div class="stat"><div class="lbl">claude processes</div><div class="v" id="k-claude">–</div></div>
+    <div class="stat"><div class="lbl">Working sessions</div><div class="v" id="k-active">–</div></div>
+    <div class="stat"><div class="lbl">Tokens today</div><div class="v" id="k-tok">–</div></div>
+  </section>
+  <section class="panel list" id="sessions" style="margin-top:14px"></section>
+
+</div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const C = {accent:'#81BC41', amber:'#E6A23C', red:'#C8102E', grid:'rgba(255,255,255,.06)', muted:'#5A5A5E'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = v => v == null ? '–' : Math.round(v) + '<small>%</small>';
+const lvl = (v, mid, hi) => v == null ? 0 : v > hi ? 2 : v >= mid ? 1 : 0;
+const tok = n => n >= 1e9 ? (n/1e9).toFixed(1) + 'B' : n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'k' : String(n);
+const ago = ts => { const s = Math.max(0, Date.now()/1000 - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s/60) + ' min ago' : Math.floor(s/3600) + ' h ago'; };
+const STATUS = {working: ['working', 'w'], idle: ['idle', 'n'], asleep: ['asleep', '']};
+
+function tile(id, html, det, barPct, level) {
+  const el = $(id);
+  el.querySelector('.val').innerHTML = html;
+  el.querySelector('.det').textContent = det || '';
+  const b = el.querySelector('.bar>i'); if (b) b.style.width = Math.min(100, barPct || 0) + '%';
+  el.classList.toggle('mid', level === 1); el.classList.toggle('hi', level === 2);
+}
+
+function draw(id, data, mid, hi) {
+  const c = $(id); if (!c.offsetParent) return;
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, w, h);
+  const top = 4, ph = h - top - 2;
+  x.strokeStyle = C.grid; x.lineWidth = 1; x.font = '10px -apple-system,system-ui'; x.fillStyle = C.muted;
+  [0, 50, 100].forEach(v => { const y = Math.round(top + ph - v/100*ph) + .5; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); if (v) x.fillText(v, 2, y + 11); });
+  const N = 300, pts = data.slice(-N); if (pts.length < 2) return;
+  const off = N - pts.length, X = i => (off + i) / (N - 1) * w, Y = v => top + ph - Math.min(100, v) / 100 * ph;
+  const col = [C.accent, C.amber, C.red][lvl(pts[pts.length - 1], mid, hi)];
+  x.beginPath(); let st = false, f = 0;
+  pts.forEach((v, i) => { if (v == null) return; if (!st) { x.moveTo(X(i), Y(v)); st = true; f = i; } else x.lineTo(X(i), Y(v)); });
+  x.strokeStyle = col; x.lineWidth = 1.5; x.lineJoin = 'round'; x.stroke();
+  x.lineTo(X(pts.length - 1), top + ph); x.lineTo(X(f), top + ph); x.closePath();
+  const g = x.createLinearGradient(0, top, 0, top + ph); g.addColorStop(0, col + '33'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fill();
+}
+
+function sessHtml(list, grouped) {
+  if (!list.length) return '<div class="empty">No sessions in the last 24 hours.</div>';
+  const row = s => { const [lab, cls] = STATUS[s.status] || [s.status, '']; return `<div class="sess"><div class="t">${esc(s.title)}</div><div class="m">${ago(s.last_activity)}</div>
+     <div class="x"><span class="chip ${cls}"><i></i>${lab}</span><span class="chip">${tok(s.tokens_today)} tokens</span>${esc(s.last_text)}</div></div>`; };
+  if (!grouped) return list.map(row).join('');
+  const groups = {}; list.forEach(s => (groups[s.project] = groups[s.project] || []).push(s));
+  return Object.entries(groups).map(([g, l]) => '<div class="grp">' + esc(g) + '</div>' + l.map(row).join('')).join('');
+}
+let CL = null;
+function claude(c) {
+  if (!c) return; CL = c;
+  $('#k-claude').textContent = c.claude_procs ?? '–';
+  const ss = c.sessions || [];
+  $('#k-active').textContent = ss.filter(s => s.status === 'working').length;
+  $('#k-tok').textContent = tok(c.tokens_today || 0);
+  $('#sessions').innerHTML = sessHtml(ss, true);
+}
+
+let last = null;
+async function tick() {
+  try {
+    const r = await fetch('/api/stats', {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status === 403 ? 'access only from this Mac' : 'HTTP ' + r.status);
+    const d = await r.json(); last = d;
+    claude(d.claude);
+    if (!d.cpu) { $('#sub').textContent = 'Collecting first samples…'; return; }
+    tile('#t-cpu', pct(d.cpu.percent), d.cpu.cores ? d.cpu.cores + ' cores' : '', d.cpu.percent, lvl(d.cpu.percent, 60, 85));
+    if (d.cpu.load) {
+      const L = d.cpu.load, cores = d.cpu.cores || 1, r = L[0] / cores;
+      const [lab, cls] = r < 0.7 ? ['Light', 'ok'] : r <= 1.2 ? ['Busy', 'am'] : ['Overloaded', 'rd'];
+      tile('#t-load', L.map(v => v.toFixed(1)).join('<span class="sep">·</span>'), '1 / 5 / 15 min · ' + cores + ' cores', 0, 0);
+      const ch = $('#load-chip'); ch.className = 'chip ' + cls; ch.innerHTML = '<i></i>' + lab;
+    }
+    tile('#t-gpu', pct(d.gpu.percent), d.gpu.percent == null ? 'unavailable' : 'chip utilization', d.gpu.percent, lvl(d.gpu.percent, 60, 85));
+    if (d.mem) {
+      const gb = v => v == null || isNaN(v) ? '–' : (+v).toFixed(1);
+      let det = 'used ' + gb(d.mem.used_gb) + ' of ' + gb(d.mem.total_gb) + ' GB · cache ' + gb(d.mem.cache_gb) + ' GB';
+      if (d.mem.swap_gb) det += ' · swap ' + d.mem.swap_gb + ' GB';
+      const p = d.mem.pressure_pct;
+      tile('#t-mem', pct(p), det, p, lvl(p, 60, 80));
+    } else tile('#t-mem', '–', 'unavailable', 0, 0);
+    const th = d.thermal;
+    tile('#t-th', 'Thermal: ' + esc(th.state), th.cpu_speed_limit != null ? 'CPU speed ' + th.cpu_speed_limit + ' %' : 'no throttling', 0, th.level);
+    const bt = d.battery;
+    if (!bt) tile('#t-bat', '–', 'no battery', 0, 0);
+    else {
+      const parts = [];
+      if (bt.temp_c != null && bt.charge_pct != null) parts.push('charge ' + bt.charge_pct + ' %');
+      if (bt.temp_c == null) parts.push('temperature unavailable');
+      parts.push(bt.charging ? 'charging' : bt.plugged ? 'on power' : 'on battery');
+      const v = bt.temp_c != null ? bt.temp_c.toFixed(1) + '<small>°C</small>' : bt.charge_pct != null ? bt.charge_pct + '<small>%</small>' : '–';
+      tile('#t-bat', v, parts.join(' · '), 0, bt.temp_c != null ? lvl(bt.temp_c, 35, 40) : 0);
+    }
+    const h = d.history || [];
+    const avg = k => { const v = h.map(p => p[k]).filter(x => x != null); return v.length ? 'avg ' + Math.round(v.reduce((a, b) => a + b, 0) / v.length) + ' %' : ''; };
+    draw('#c-cpu', h.map(p => p.cpu), 60, 85); draw('#c-gpu', h.map(p => p.gpu), 60, 85); draw('#c-mem', h.map(p => p.mem), 60, 80);
+    $('#s-cpu').textContent = avg('cpu'); $('#s-gpu').textContent = avg('gpu'); $('#s-mem').textContent = avg('mem');
+    $('#procs').innerHTML = (d.procs || []).map(p => `<div class="row"><span class="nm">${esc(p.name)}</span><span class="nb k">${p.cpu.toFixed(1)} %</span><span class="nb">${p.mem.toFixed(1)} % RAM</span></div>`).join('');
+    $('#sub').textContent = 'Updated ' + new Date(d.ts * 1000).toLocaleTimeString('en-GB');
+    $('#live').classList.remove('off');
+  } catch (e) { $('#sub').innerHTML = '<span class="err">Connection failed: ' + esc(e.message) + '</span>'; $('#live').classList.add('off'); }
+}
+
+function modal(html) { $('#box').innerHTML = html; $('#modal').classList.add('on'); }
+function close_() { $('#modal').classList.remove('on'); }
+const closeBtn = '<div class="actions"><button class="btnok" id="ok">Close</button></div>';
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') close_(); });
+
+$('#opt').onclick = async () => {
+  modal('<h3>Looking for leftovers…</h3>');
+  try {
+    const d = await (await fetch('/api/leftovers', {cache: 'no-store'})).json();
+    const items = d.items || [];
+    if (!items.length) { modal('<h3>Nothing to stop</h3><p>No development leftovers are running (headless Chrome, chromedriver, Playwright).</p>' + closeBtn); $('#ok').onclick = close_; return; }
+    modal('<h3>Stop these processes?</h3><p>Only these development leftovers will be stopped. Your apps, browsers and Claude are never touched.</p><ul>' +
+      items.map(i => `<li><b>${esc(i.label)}</b> · PID ${i.pid}<code>${esc(i.cmd)}</code></li>`).join('') +
+      '</ul><div class="actions"><button class="btn" id="no">Cancel</button><button class="btnred" id="yes">Stop (' + items.length + ')</button></div>');
+    $('#no').onclick = close_;
+    $('#yes').onclick = async () => {
+      const res = await (await fetch('/api/optimize', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Mac-Monitor': '1'}, body: JSON.stringify({pids: items.map(i => i.pid)})})).json();
+      let html = '<h3>Done</h3>';
+      html += res.stopped.length ? '<p>Stopped:</p><ul>' + res.stopped.map(i => `<li>${esc(i.label)} · PID ${i.pid}</li>`).join('') + '</ul>' : '<p>Nothing was stopped — the processes had already exited.</p>';
+      if (res.failed.length) html += '<p class="err">Failed:</p><ul>' + res.failed.map(i => `<li>${esc(i.label)} · PID ${i.pid}: ${esc(i.error)}</li>`).join('') + '</ul>';
+      modal(html + closeBtn); $('#ok').onclick = close_;
+    };
+  } catch (e) { modal('<h3>Error</h3><p class="err">' + esc(e.message) + '</p>' + closeBtn); $('#ok').onclick = close_; }
+};
+
+tick();
+setInterval(tick, 2000);
+addEventListener('resize', () => last && tick());
+</script>
+</body>
+</html>
